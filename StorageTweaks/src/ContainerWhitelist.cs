@@ -126,7 +126,11 @@ public static class ContainerWhitelist
         "chonkyvessels:storagevessel-*",
         "chonkyvessels:tallchonkystoragevessel-*",
         "chonkyvessels:tallstoragevessel-*",
-        
+
+        // Hanging Storage Vessels
+        "hangingvessels:hangingvessel-*",
+        "hangingvessels:leaningvessel-*",
+
         // Purposeful Storage
         "purposefulstorage:belthooks-*",
         "purposefulstorage:blanketrack-*",
