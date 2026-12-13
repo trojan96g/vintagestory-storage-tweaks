@@ -442,7 +442,7 @@ public class StorageTweaksModSystem : ModSystem
                 continue;
             }
 
-            if (!existingCodes.Contains(slot.Itemstack!.Collectible.Code.ToString()))
+            if (!HasMatchingContents(destInventory, slot, existingCodes, fromPlayer.Entity.World))
             {
                 continue;
             }
@@ -551,6 +551,37 @@ public class StorageTweaksModSystem : ModSystem
                 ignoredSlots.Add(suitedSlot.slot);
             }
         }
+    }
+
+    private static bool HasMatchingContents(IInventory destInventory, ItemSlot sourceSlot,
+        HashSet<string> existingCodes, IWorldAccessor world)
+    {
+        var sourceCode = sourceSlot.Itemstack!.Collectible.Code.ToString();
+        if (existingCodes.Contains(sourceCode))
+        {
+            return true;
+        }
+
+        // Purposeful Storage resource bins can hold groups of related items (for example,
+        // all stone-* blocks or all metalbit-* items).
+        if (destInventory is not InventoryBase inventoryBase || inventoryBase.Pos == null ||
+            world.BlockAccessor.GetBlock(inventoryBase.Pos).Code is not { Domain: "purposefulstorage" } blockCode ||
+            !blockCode.Path.StartsWith("resourcebin-", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        // Only treat the source as matching when an occupied slot that established the
+        // bin's current contents also reports it can accept the source.
+        foreach (var destSlot in destInventory)
+        {
+            if (!destSlot.Empty && destSlot.CanHold(sourceSlot))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
